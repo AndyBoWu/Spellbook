@@ -1,5 +1,7 @@
 # Repo Audit Report
 
+![repo audit: READY](https://img.shields.io/badge/repo%20audit-READY-brightgreen) ![Security: passing](https://img.shields.io/badge/security-passing-brightgreen) ![Code Quality: passing](https://img.shields.io/badge/code%20quality-passing-brightgreen) ![Documentation: passing](https://img.shields.io/badge/docs-passing-brightgreen) ![Repo Hygiene: passing](https://img.shields.io/badge/repo%20hygiene-passing-brightgreen) ![Legal/Compliance: passing](https://img.shields.io/badge/compliance-passing-brightgreen) ![findings: 0](https://img.shields.io/badge/findings-0-brightgreen)
+
 **Repository**: {repo_name}
 **Scan Date**: {date}
 **Overall Status**: ✅ READY / ⚠️ NEEDS WORK / ❌ NOT READY

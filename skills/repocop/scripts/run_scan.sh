@@ -83,9 +83,80 @@ else
   OVERALL_STATUS="✅ READY"
 fi
 
+# --- Badge helpers ---
+emit_badge() {
+  local alt_label="$1" url_label="$2" alt_message="$3" url_message="$4" color="$5"
+  printf '![%s: %s](https://img.shields.io/badge/%s-%s-%s)' \
+    "$alt_label" "$alt_message" "$url_label" "$url_message" "$color"
+}
+
+emit_status_badge() {
+  local alt_label="$1" url_label="$2" crit="$3" high="$4"
+  if [[ "$crit" -gt 0 ]]; then
+    emit_badge "$alt_label" "$url_label" "failing" "failing" "red"
+  elif [[ "$high" -gt 0 ]]; then
+    emit_badge "$alt_label" "$url_label" "needs work" "needs%20work" "yellow"
+  else
+    emit_badge "$alt_label" "$url_label" "passing" "passing" "brightgreen"
+  fi
+}
+
+declare -A BADGE_LABELS=(
+  [secrets]="security"
+  [code_quality]="code%20quality"
+  [documentation]="docs"
+  [repo_hygiene]="repo%20hygiene"
+  [compliance]="compliance"
+)
+
+total_findings=0
+total_skipped=0
+for dim in "${DIMENSIONS[@]}"; do
+  f="$TMPDIR_SCAN/${dim}.txt"
+  crit=$(count_severity "$f" "CRITICAL")
+  high=$(count_severity "$f" "HIGH")
+  med=$(count_severity "$f" "MEDIUM")
+  low=$(count_severity "$f" "LOW")
+  skipped=$(count_severity "$f" "SKIPPED")
+  total_findings=$((total_findings + crit + high + med + low))
+  total_skipped=$((total_skipped + skipped))
+done
+
 # --- Generate Report ---
 cat <<EOF
 # Repo Audit Report
+
+EOF
+
+if [[ "$overall_has_critical" == "true" ]]; then
+  emit_badge "repo audit" "repo%20audit" "NOT READY" "NOT%20READY" "red"
+elif [[ "$overall_has_high" == "true" ]]; then
+  emit_badge "repo audit" "repo%20audit" "NEEDS WORK" "NEEDS%20WORK" "yellow"
+else
+  emit_badge "repo audit" "repo%20audit" "READY" "READY" "brightgreen"
+fi
+
+for dim in "${DIMENSIONS[@]}"; do
+  f="$TMPDIR_SCAN/${dim}.txt"
+  crit=$(count_severity "$f" "CRITICAL")
+  high=$(count_severity "$f" "HIGH")
+  printf ' '
+  emit_status_badge "${DIMENSION_NAMES[$dim]}" "${BADGE_LABELS[$dim]}" "$crit" "$high"
+done
+
+printf ' '
+if [[ "$total_findings" -eq 0 ]]; then
+  emit_badge "findings" "findings" "0" "0" "brightgreen"
+else
+  emit_badge "findings" "findings" "$total_findings" "$total_findings" "blue"
+fi
+if [[ "$total_skipped" -gt 0 ]]; then
+  printf ' '
+  emit_badge "skipped" "skipped" "$total_skipped" "$total_skipped" "lightgrey"
+fi
+
+cat <<EOF
+
 
 **Repository**: ${REPO_NAME}
 **Scan Date**: ${SCAN_DATE}

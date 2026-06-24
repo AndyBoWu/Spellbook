@@ -1,5 +1,7 @@
 # Repo Audit Report
 
+![repo audit: NOT READY](https://img.shields.io/badge/repo%20audit-NOT%20READY-red) ![Security: failing](https://img.shields.io/badge/security-failing-red) ![Code Quality: passing](https://img.shields.io/badge/code%20quality-passing-brightgreen) ![Documentation: needs work](https://img.shields.io/badge/docs-needs%20work-yellow) ![Repo Hygiene: passing](https://img.shields.io/badge/repo%20hygiene-passing-brightgreen) ![Legal/Compliance: passing](https://img.shields.io/badge/compliance-passing-brightgreen) ![findings: 9](https://img.shields.io/badge/findings-9-blue) ![skipped: 1](https://img.shields.io/badge/skipped-1-lightgrey)
+
 **Repository**: my-awesome-app
 **Scan Date**: 2026-02-23 10:30:00 UTC
 **Overall Status**: ❌ NOT READY

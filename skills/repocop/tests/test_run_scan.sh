@@ -30,6 +30,9 @@ We welcome contributions."
   create_file_ln "SECURITY.md" "# Security Policy
 
 Report vulnerabilities to security@example.com"
+  create_file_ln "CODE_OF_CONDUCT.md" "# Code of Conduct
+
+Be respectful and constructive."
   create_file_ln "CHANGELOG.md" "# Changelog
 
 ## 1.0.0
@@ -90,6 +93,16 @@ test_report_has_summary_table() {
   create_clean_repo
   run_check "$RUN_SCAN"
   assert_contains "$OUTPUT" "| Dimension" "report has summary table header"
+  teardown_fixture_dir
+}
+
+test_report_has_status_badges() {
+  setup_fixture_dir
+  create_clean_repo
+  run_check "$RUN_SCAN"
+  assert_contains "$OUTPUT" "img.shields.io/badge/repo%20audit-READY-brightgreen" "report has overall status badge"
+  assert_contains "$OUTPUT" "img.shields.io/badge/security-passing-brightgreen" "report has Security badge"
+  assert_contains "$OUTPUT" "img.shields.io/badge/findings-0-brightgreen" "report has findings count badge"
   teardown_fixture_dir
 }
 
@@ -178,6 +191,7 @@ test_critical_finding_not_ready
 test_high_finding_needs_work
 test_report_has_header
 test_report_has_summary_table
+test_report_has_status_badges
 test_report_has_all_dimensions
 test_report_has_verdict_section
 test_report_has_recommended_actions
