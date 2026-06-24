@@ -8,6 +8,7 @@ Each folder under `skills/` is one **spell** — a self-contained reference Clau
 
 | Spell | What it does | Status |
 |---|---|---|
+| [`equip`](skills/equip/) | Manages project-local Spellbook skills so Claude Code, OpenAI Codex, and compatible agents share the same spell loadout | Shipped |
 | [`init2`](skills/init2/) | Generates **both** `CLAUDE.md` and `AGENTS.md` from one codebase scan — for repos used with Claude Code *and* OpenAI Codex | Shipped |
 | [`ghactor`](skills/ghactor/) | Generates GitHub Actions workflows with security and efficiency best practices baked in | Shipped |
 | [`repocop`](skills/repocop/) | Scans a repo for secrets, code quality, missing docs, and compliance issues before going public | Shipped |
@@ -18,28 +19,25 @@ Each folder under `skills/` is one **spell** — a self-contained reference Clau
 
 ### Recommended: project-local symlinks
 
-Keep one local Spellbook checkout, then symlink only the spells each project needs into that project's `.agents/skills/` directory. This keeps agent context focused and avoids unrelated global skills being loaded by accident.
+Keep one local Spellbook checkout, then equip only the spells each project needs into that project's `.agents/skills/` directory. This creates project-local symlinks, keeps agent context focused, and avoids unrelated global skills being loaded by accident.
 
 ```bash
 git clone https://github.com/AndyBoWu/Spellbook.git ~/Repos/Spellbook
 
 cd /path/to/your/project
-mkdir -p .agents/skills
-ln -s ~/Repos/Spellbook/skills/init2 .agents/skills/init2
+~/Repos/Spellbook/skills/equip/scripts/equip.sh install equip init2 --project .
 ```
 
-Swap `init2` for any spell name from the table above. Add more spells by creating more symlinks:
+Swap `init2` for any spell name from the table above. Add more spells the same way:
 
 ```bash
-ln -s ~/Repos/Spellbook/skills/ghactor .agents/skills/ghactor
-ln -s ~/Repos/Spellbook/skills/repocop .agents/skills/repocop
+~/Repos/Spellbook/skills/equip/scripts/equip.sh install ghactor repocop --project .
 ```
 
-For Claude Code, point the project-local Claude skills directory at the same `.agents/skills/` directory:
+`equip` creates `.agents/skills/<spell>` symlinks and, when safe, points the project-local Claude skills directory at the same `.agents/skills/` directory:
 
-```bash
-mkdir -p .claude
-ln -s ../.agents/skills .claude/skills
+```
+.claude/skills -> ../.agents/skills
 ```
 
 Now Claude Code, OpenAI Codex, and other agents can share the same project-local spell set.
@@ -65,6 +63,7 @@ In Claude Code, invoke explicitly by namespace:
 
 ```
 > init2 this repo
+> equip this repo with ghactor and repocop
 > audit this repo before I make it public
 > generate a GitHub Actions workflow for Node CI
 ```

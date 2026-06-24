@@ -1,0 +1,4 @@
+interface:
+  display_name: "Equip"
+  short_description: "Project-local Spellbook skill manager"
+  default_prompt: "Use $equip to equip this project with the Spellbook skills it needs."

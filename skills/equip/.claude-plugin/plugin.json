@@ -1,0 +1,8 @@
+{
+  "name": "equip",
+  "description": "Manages project-local Spellbook skills for Claude Code, Codex, and compatible agents",
+  "version": "0.1.0",
+  "author": {
+    "name": "PSDN-AI"
+  }
+}
