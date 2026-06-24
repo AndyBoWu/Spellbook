@@ -1,5 +1,16 @@
 # Spellbook 📖
 
+[![spells](https://img.shields.io/badge/spells-4%20shipped-2ea043)](skills/)
+[![skill format](https://img.shields.io/badge/skill%20format-agentskills.io-0969da)](https://agentskills.io/specification)
+[![Claude Code](https://img.shields.io/badge/Claude%20Code-compatible-6f42c1)](https://www.anthropic.com/claude-code)
+[![OpenAI Codex](https://img.shields.io/badge/OpenAI%20Codex-compatible-1f883d)](https://openai.com/codex)
+[![license](https://img.shields.io/github/license/AndyBoWu/Spellbook)](LICENSE)
+[![last commit](https://img.shields.io/github/last-commit/AndyBoWu/Spellbook/main)](https://github.com/AndyBoWu/Spellbook/commits/main)
+[![open issues](https://img.shields.io/github/issues/AndyBoWu/Spellbook)](https://github.com/AndyBoWu/Spellbook/issues)
+[![open PRs](https://img.shields.io/github/issues-pr/AndyBoWu/Spellbook)](https://github.com/AndyBoWu/Spellbook/pulls)
+[![stars](https://img.shields.io/github/stars/AndyBoWu/Spellbook)](https://github.com/AndyBoWu/Spellbook/stargazers)
+[![forks](https://img.shields.io/github/forks/AndyBoWu/Spellbook)](https://github.com/AndyBoWu/Spellbook/network/members)
+
 > A personal grimoire of agent skills.
 
 Each folder under `skills/` is one **spell** — a self-contained reference Claude Code, OpenAI Codex, and other agent runtimes that speak the same skill format can invoke on demand.
