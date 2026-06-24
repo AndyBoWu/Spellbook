@@ -1,8 +1,8 @@
 # Spellbook 📖
 
-> A personal grimoire of Claude Code skills.
+> A personal grimoire of agent skills.
 
-Each folder under `skills/` is one **spell** — a self-contained reference Claude Code (and other agent runtimes that speak the same skill format) can invoke on demand.
+Each folder under `skills/` is one **spell** — a self-contained reference Claude Code, OpenAI Codex, and other agent runtimes that speak the same skill format can invoke on demand.
 
 ## Spells
 
@@ -16,26 +16,42 @@ Each folder under `skills/` is one **spell** — a self-contained reference Clau
 
 ## Install
 
-### Claude Code
+### Recommended: project-local symlinks
 
-Spellbook is a Claude Code plugin marketplace. Add it once, then install spells individually:
+Keep one local Spellbook checkout, then symlink only the spells each project needs into that project's `.agents/skills/` directory. This keeps agent context focused and avoids unrelated global skills being loaded by accident.
+
+```bash
+git clone https://github.com/AndyBoWu/Spellbook.git ~/Repos/Spellbook
+
+cd /path/to/your/project
+mkdir -p .agents/skills
+ln -s ~/Repos/Spellbook/skills/init2 .agents/skills/init2
+```
+
+Swap `init2` for any spell name from the table above. Add more spells by creating more symlinks:
+
+```bash
+ln -s ~/Repos/Spellbook/skills/ghactor .agents/skills/ghactor
+ln -s ~/Repos/Spellbook/skills/repocop .agents/skills/repocop
+```
+
+For Claude Code, point the project-local Claude skills directory at the same `.agents/skills/` directory:
+
+```bash
+mkdir -p .claude
+ln -s ../.agents/skills .claude/skills
+```
+
+Now Claude Code, OpenAI Codex, and other agents can share the same project-local spell set.
+
+### Optional: Claude Code plugin
 
 ```
 /plugin marketplace add AndyBoWu/Spellbook
 /plugin install init2@spellbook
 ```
 
-Swap `init2` for any spell name from the table above.
-
-### OpenAI Codex
-
-Codex reads skills from `~/.agents/skills/`. Clone Spellbook and symlink the spells you want:
-
-```bash
-git clone https://github.com/AndyBoWu/Spellbook.git ~/Repos/Spellbook
-mkdir -p ~/.agents/skills
-ln -s ~/Repos/Spellbook/skills/init2 ~/.agents/skills/init2
-```
+Use the plugin route when you want Claude Code's marketplace flow. Use project-local symlinks when you want the same spell set to work across multiple agent runtimes.
 
 ## Use
 
