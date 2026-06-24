@@ -118,16 +118,16 @@ run_check() {
 # Assert Functions
 # ============================================================
 
-# Assert that output contains a fixed string (grep -qF)
+# Assert that output contains a fixed string
 assert_contains() {
   local haystack="$1"
   local needle="$2"
   local description="$3"
-  if echo "$haystack" | grep -qF "$needle"; then
+  if [[ "$haystack" == *"$needle"* ]]; then
     _pass "$description"
   else
     local snippet
-    snippet=$(echo "$haystack" | head -20)
+    snippet=$(printf '%s\n' "$haystack" | head -20)
     _fail "$description" "expected to find: $needle | actual output (first 20 lines): $snippet"
   fi
 }
@@ -137,7 +137,7 @@ assert_not_contains() {
   local haystack="$1"
   local needle="$2"
   local description="$3"
-  if echo "$haystack" | grep -qF "$needle"; then
+  if [[ "$haystack" == *"$needle"* ]]; then
     _fail "$description" "expected NOT to find: $needle"
   else
     _pass "$description"
@@ -149,7 +149,7 @@ assert_matches() {
   local haystack="$1"
   local pattern="$2"
   local description="$3"
-  if echo "$haystack" | grep -qE "$pattern"; then
+  if [[ "$haystack" =~ $pattern ]]; then
     _pass "$description"
   else
     _fail "$description" "expected to match pattern: $pattern"
