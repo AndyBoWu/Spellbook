@@ -26,7 +26,51 @@ SOURCE_INCLUDES=(
   --exclude-dir='.git' --exclude-dir='node_modules' --exclude-dir='.claude'
 )
 
+IGNORE_PATTERNS=(
+  "skills/repocop/tests/**"
+  "skills/repocop/examples/**"
+)
+
+if [[ -f "$REPO_PATH/scripts/check_secrets.sh" && -d "$REPO_PATH/tests" ]]; then
+  IGNORE_PATTERNS+=("tests/**")
+fi
+if [[ -f "$REPO_PATH/scripts/check_secrets.sh" && -d "$REPO_PATH/examples" ]]; then
+  IGNORE_PATTERNS+=("examples/**")
+fi
+
+if [[ -f "$REPO_PATH/.repocopignore" ]]; then
+  while IFS= read -r pattern || [[ -n "$pattern" ]]; do
+    pattern="${pattern%$'\r'}"
+    [[ -z "$pattern" || "$pattern" == \#* ]] && continue
+    pattern="${pattern#/}"
+    IGNORE_PATTERNS+=("$pattern")
+  done < "$REPO_PATH/.repocopignore"
+fi
+
+is_ignored_path() {
+  local path="$1"
+  local rel="$path"
+
+  [[ "$path" == "-" || "$path" == "$REPO_PATH" ]] && return 1
+  if [[ "$path" == "$REPO_PATH/"* ]]; then
+    rel="${path#"$REPO_PATH"/}"
+  fi
+  rel="${rel#./}"
+
+  local pattern
+  for pattern in "${IGNORE_PATTERNS[@]}"; do
+    [[ -z "$pattern" ]] && continue
+    pattern="${pattern%/}"
+    # shellcheck disable=SC2053 # Intentionally treat ignore entries as glob patterns.
+    if [[ "$rel" == $pattern || "$rel" == $pattern/* ]]; then
+      return 0
+    fi
+  done
+  return 1
+}
+
 emit() {
+  is_ignored_path "$3" && return 0
   echo "$1|$2|$3|$4|$5|$6"
   FINDINGS=$((FINDINGS + 1))
 }
@@ -117,11 +161,15 @@ done < <(grep -rnEi '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' "$REPO_PATH
 while IFS= read -r result; do
   f=$(echo "$result" | cut -d: -f1)
   ln=$(echo "$result" | cut -d: -f2)
+  line_content=$(echo "$result" | cut -d: -f3-)
+  if echo "$line_content" | grep -qE '(test|mock|fake|example|fixture|sample|placeholder|0000|1234|5551)'; then
+    continue
+  fi
   emit "HIGH" "pii_phone" "$f" "$ln" "Potential phone number found in source code" "Remove personal phone numbers before going public"
-done < <(grep -rnE '(\+?1[-.\s]?)?\(?[0-9]{3}\)?[-.\s]?[0-9]{3}[-.\s]?[0-9]{4}\b' "$REPO_PATH" \
+done < <(grep -rnE '(^|[^[:alnum:]_])(\+?1[-.[:space:]]?)?\(?[0-9]{3}\)?[-.[:space:]]?[0-9]{3}[-.[:space:]]?[0-9]{4}([^[:alnum:]_]|$)' "$REPO_PATH" \
   "${SOURCE_INCLUDES[@]}" --include='*.md' --include='*.txt' --include='*.html' \
   --exclude-dir='.git' --exclude-dir='node_modules' \
-  2>/dev/null | grep -vE '(test|mock|fake|example|fixture|sample|placeholder|0000|1234|5551)' || true)
+  2>/dev/null || true)
 
 # --- GitHub Actions: hardcoded secrets in workflows ---
 if [[ -d "$REPO_PATH/.github/workflows" ]]; then

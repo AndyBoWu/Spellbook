@@ -250,6 +250,51 @@ assert_exit_code "$code" 1 "write-all fails S2"
 assert_contains "$output" "FAIL: S2" "write-all is rejected"
 rm -f "$tmpfile"
 
+# read-all should fail
+tmpfile=$(make_workflow <<'YAML'
+name: test
+on: push
+permissions: read-all
+concurrency:
+  group: test
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: ./my-action
+YAML
+)
+result=$(run_validator "$tmpfile")
+code="${result%%|*}"
+output="${result#*|}"
+assert_exit_code "$code" 1 "read-all fails S2"
+assert_contains "$output" "FAIL: S2" "read-all is rejected"
+rm -f "$tmpfile"
+
+# Explicit contents: read should pass
+tmpfile=$(make_workflow <<'YAML'
+name: test
+on: push
+permissions:
+  contents: read
+concurrency:
+  group: test
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: ./my-action
+YAML
+)
+result=$(run_validator "$tmpfile")
+code="${result%%|*}"
+output="${result#*|}"
+assert_exit_code "$code" 0 "contents: read passes S2"
+assert_not_contains "$output" "FAIL: S2" "contents: read is accepted"
+rm -f "$tmpfile"
+
 # Empty permissions object is valid
 tmpfile=$(make_workflow <<'YAML'
 name: test

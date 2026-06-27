@@ -9,6 +9,7 @@ Complete reference for what to check, how to check it, and how to classify findi
 - [Dimension 3: Documentation](#dimension-3-documentation)
 - [Dimension 4: Repo Hygiene](#dimension-4-repo-hygiene)
 - [Dimension 5: Legal & Compliance](#dimension-5-legal--compliance)
+- [Fixture/Demo Path Ignores](#fixturedemo-path-ignores)
 - [File Types Scanned Per Check](#file-types-scanned-per-check)
 
 ---
@@ -86,8 +87,8 @@ The highest-priority dimension. Any CRITICAL here blocks public release.
 | Aspect | Detail |
 |--------|--------|
 | **Severity** | HIGH |
-| **Pattern** | `(\+?1[-.\s]?)?\(?[0-9]{3}\)?[-.\s]?[0-9]{3}[-.\s]?[0-9]{4}` |
-| **Exclude** | Lines containing: `test`, `mock`, `fake`, `example`, `fixture`, `sample`, `placeholder`, `0000`, `1234`, `5551` |
+| **Pattern** | `(^|[^[:alnum:]_])(\+?1[-.[:space:]]?)?\(?[0-9]{3}\)?[-.[:space:]]?[0-9]{3}[-.[:space:]]?[0-9]{4}([^[:alnum:]_]|$)` |
+| **Exclude** | Matched lines containing: `test`, `mock`, `fake`, `example`, `fixture`, `sample`, `placeholder`, `0000`, `1234`, `5551` |
 | **Remediation** | Remove personal phone numbers before going public |
 
 ### 1.9 GitHub Actions — Hardcoded Secrets
@@ -370,7 +371,7 @@ The highest-priority dimension. Any CRITICAL here blocks public release.
 | **Severity** | HIGH |
 | **Default keywords** | `internal-only`, `company-confidential`, `do-not-distribute`, `proprietary` |
 | **Extensible** | Set `SCAN_INTERNAL_KEYWORDS` env var to add custom keywords (pipe-separated) |
-| **Self-exclude** | Skip matches inside the scanner's own scripts |
+| **Self-exclude** | Skip matches inside the scanner's own scripts and configured fixture/demo paths |
 | **Remediation** | Remove internal references before making repo public |
 
 ### 5.3 Copyright Headers (Sampled)
@@ -381,6 +382,26 @@ The highest-priority dimension. Any CRITICAL here blocks public release.
 | **Method** | Sample up to 20 source files, check first 5 lines for `copyright`, `©`, `license`, or `spdx` |
 | **File types** | `.py`, `.js`, `.ts`, `.go`, `.java`, `.rb`, `.rs`, `.c`, `.cpp` |
 | **Remediation** | Consider adding copyright/license headers |
+
+---
+
+## Fixture/Demo Path Ignores
+
+Security findings and Internal/Confidential Reference findings support a small path allowlist for intentionally fake fixture/demo data.
+
+- Built-in ignored paths: `skills/repocop/tests/**`, `skills/repocop/examples/**`
+- When scanning the `skills/repocop` directory itself, also ignore `tests/**` and `examples/**`
+- A repo can add `.repocopignore` at the scan root with root-relative shell glob patterns, one per line
+- Blank lines and lines starting with `#` are ignored
+- Keep `.repocopignore` limited to fixture/demo data; real source paths outside ignored patterns are still scanned and reported
+
+Example:
+
+```gitignore
+# Fixture-only fake credentials used by tests
+fixtures/**
+examples/demo-secrets/**
+```
 
 ---
 
@@ -413,3 +434,5 @@ Different checks scan different file sets. Use this table to understand the exac
 Checks not listed above use `find` by filename/size/directory (no extension filtering).
 
 **Always excluded directories**: `.git`, `node_modules`, `.claude`
+
+**Fixture/demo ignored paths**: See [Fixture/Demo Path Ignores](#fixturedemo-path-ignores).

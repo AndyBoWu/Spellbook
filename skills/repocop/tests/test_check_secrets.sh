@@ -200,6 +200,41 @@ test_short_value_not_flagged() {
 }
 
 # ============================================================
+# Fixture/demo path ignores
+# ============================================================
+
+test_repocopignore_fixture_secret_excluded() {
+  setup_fixture_dir
+  create_file_ln ".repocopignore" "fixtures/**"
+  create_file_ln "fixtures/demo.js" 'const api_key = "sk_live_abcdefgh12345678";'
+  run_check "$CHECK"
+  assert_not_contains "$OUTPUT" "fixtures/demo.js" ".repocopignore excludes fixture secret"
+  teardown_fixture_dir
+}
+
+test_real_secret_outside_repocopignore_still_detected() {
+  setup_fixture_dir
+  create_file_ln ".repocopignore" "fixtures/**"
+  create_file_ln "fixtures/demo.js" 'const api_key = "sk_live_abcdefgh12345678";'
+  create_file_ln "src/app.js" 'const api_key = "sk_live_realvalue123456";'
+  run_check "$CHECK"
+  assert_not_contains "$OUTPUT" "fixtures/demo.js" ".repocopignore only excludes matching fixture path"
+  assert_contains "$OUTPUT" "src/app.js" "real secret outside ignored path still detected"
+  assert_contains "$OUTPUT" "HIGH|hardcoded_secret" "real secret outside ignored path emits finding"
+  teardown_fixture_dir
+}
+
+test_builtin_repocop_fixture_secret_excluded() {
+  setup_fixture_dir
+  create_file_ln "skills/repocop/tests/test_fixture.js" 'const api_key = "sk_live_abcdefgh12345678";'
+  create_file_ln "skills/repocop/examples/demo.js" 'const password = "MyS3cretPassw0rd0xyz1";'
+  run_check "$CHECK"
+  assert_not_contains "$OUTPUT" "skills/repocop/tests/test_fixture.js" "built-in repocop test fixture path excluded"
+  assert_not_contains "$OUTPUT" "skills/repocop/examples/demo.js" "built-in repocop example path excluded"
+  teardown_fixture_dir
+}
+
+# ============================================================
 # Hardcoded IPs
 # ============================================================
 
@@ -252,6 +287,34 @@ test_noreply_email_excluded() {
   create_file_ln "README.md" "bot@users.noreply.github.com"
   run_check "$CHECK"
   assert_not_contains "$OUTPUT" "pii_email" "noreply email excluded"
+  teardown_fixture_dir
+}
+
+# ============================================================
+# PII — phone numbers
+# ============================================================
+
+test_phone_number_with_spaces_detected() {
+  setup_fixture_dir
+  create_file_ln "README.md" "Call 555 123 4567 for support"
+  run_check "$CHECK"
+  assert_contains "$OUTPUT" "HIGH|pii_phone" "detects phone number with spaces"
+  teardown_fixture_dir
+}
+
+test_phone_number_s_letters_not_detected() {
+  setup_fixture_dir
+  create_file_ln "README.md" "Not a phone: 555s123s4567"
+  run_check "$CHECK"
+  assert_not_contains "$OUTPUT" "pii_phone" "does not treat literal s as whitespace"
+  teardown_fixture_dir
+}
+
+test_sha_pin_numeric_substring_not_detected() {
+  setup_fixture_dir
+  create_file_ln "README.md" "Pinned digest sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa5551234567"
+  run_check "$CHECK"
+  assert_not_contains "$OUTPUT" "pii_phone" "does not match numeric substrings inside SHA pins"
   teardown_fixture_dir
 }
 
@@ -462,12 +525,18 @@ test_password_assignment_detected
 test_password_assignment_with_getenv_comment_detected
 test_password_variable_lookup_not_flagged
 test_short_value_not_flagged
+test_repocopignore_fixture_secret_excluded
+test_real_secret_outside_repocopignore_still_detected
+test_builtin_repocop_fixture_secret_excluded
 test_private_ip_detected
 test_localhost_excluded
 test_zero_ip_excluded
 test_personal_email_detected
 test_example_email_excluded
 test_noreply_email_excluded
+test_phone_number_with_spaces_detected
+test_phone_number_s_letters_not_detected
+test_sha_pin_numeric_substring_not_detected
 test_actions_hardcoded_secret_detected
 test_actions_script_injection_detected
 test_web3_hex_key_detected

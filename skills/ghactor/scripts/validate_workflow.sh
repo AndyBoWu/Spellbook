@@ -107,8 +107,8 @@ check_s2() {
 
   if [[ -z "$permissions_line" ]]; then
     fail "S2 -- Least-Privilege Permissions (no top-level permissions: block)"
-  elif [[ "$permissions_line" =~ ^permissions:[[:space:]]*write-all([[:space:]]|$) ]]; then
-    fail "S2 -- Least-Privilege Permissions (top-level permissions must not use write-all)"
+  elif [[ "$permissions_line" =~ ^permissions:[[:space:]]*(read-all|write-all)([[:space:]]|$) ]]; then
+    fail "S2 -- Least-Privilege Permissions (top-level permissions must not use read-all or write-all)"
   else
     pass "S2 -- Least-Privilege Permissions"
   fi

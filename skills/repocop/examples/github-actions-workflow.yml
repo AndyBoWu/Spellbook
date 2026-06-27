@@ -1,26 +1,32 @@
 # Example: Run Repo Audit Scanner in GitHub Actions
 #
 # Copy this file to .github/workflows/readiness.yml in your repository.
-# The scanner runs on every push and PR, and fails the build if findings
-# are CRITICAL (NOT_READY).
+# The scanner runs on every push and PR. By default, the action fails the
+# build if findings are CRITICAL (NOT_READY).
 name: Repo Audit
 on: [push, pull_request]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: repocop-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   scan:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
 
       - name: Run readiness scan
-        uses: AndyBoWu/Spellbook/skills/repocop@v0.0.1
+        # Replace the placeholder ref with the exact Spellbook commit SHA you reviewed.
+        uses: AndyBoWu/Spellbook/skills/repocop@0123456789abcdef0123456789abcdef01234567 # v0.1.0
         id: scan
+        with:
+          repo_path: "."
+          fail_on_status: "NOT_READY"
 
       - name: Show report
         run: cat "${{ steps.scan.outputs.report }}"
-
-      - name: Fail on NOT_READY
-        if: steps.scan.outputs.status == 'NOT_READY'
-        run: |
-          echo "::error::Repository is NOT READY to go public. Fix CRITICAL findings first."
-          exit 1

@@ -7,6 +7,10 @@ inputs:
     description: "Path to the repository to scan (defaults to current workspace)"
     required: false
     default: "."
+  fail_on_status:
+    description: "Comma- or space-separated statuses that fail the action. Set to 'none' or empty to only report status."
+    required: false
+    default: "NOT_READY"
 
 outputs:
   status:
@@ -42,3 +46,23 @@ runs:
       run: |
         echo "## Repo Audit Report" >> "$GITHUB_STEP_SUMMARY"
         cat "${{ steps.scan.outputs.report }}" >> "$GITHUB_STEP_SUMMARY"
+
+    - name: Fail on configured status
+      shell: bash
+      env:
+        REPOCOP_STATUS: ${{ steps.scan.outputs.status }}
+        REPOCOP_FAIL_ON_STATUS: ${{ inputs.fail_on_status }}
+      run: |
+        normalized_statuses="$(printf '%s' "$REPOCOP_FAIL_ON_STATUS" | tr '[:lower:]' '[:upper:]' | tr ',' ' ')"
+
+        for status in $normalized_statuses; do
+          case "$status" in
+            ""|"NONE"|"FALSE")
+              continue
+              ;;
+            "$REPOCOP_STATUS")
+              echo "::error::Repo audit status is $REPOCOP_STATUS (configured fail_on_status: $REPOCOP_FAIL_ON_STATUS)."
+              exit 1
+              ;;
+          esac
+        done

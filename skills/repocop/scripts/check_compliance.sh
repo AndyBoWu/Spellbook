@@ -5,7 +5,51 @@ set -euo pipefail
 
 REPO_PATH="${1:?Usage: check_compliance.sh <repo_path>}"
 
+IGNORE_PATTERNS=(
+  "skills/repocop/tests/**"
+  "skills/repocop/examples/**"
+)
+
+if [[ -f "$REPO_PATH/scripts/check_secrets.sh" && -d "$REPO_PATH/tests" ]]; then
+  IGNORE_PATTERNS+=("tests/**")
+fi
+if [[ -f "$REPO_PATH/scripts/check_secrets.sh" && -d "$REPO_PATH/examples" ]]; then
+  IGNORE_PATTERNS+=("examples/**")
+fi
+
+if [[ -f "$REPO_PATH/.repocopignore" ]]; then
+  while IFS= read -r pattern || [[ -n "$pattern" ]]; do
+    pattern="${pattern%$'\r'}"
+    [[ -z "$pattern" || "$pattern" == \#* ]] && continue
+    pattern="${pattern#/}"
+    IGNORE_PATTERNS+=("$pattern")
+  done < "$REPO_PATH/.repocopignore"
+fi
+
+is_ignored_path() {
+  local path="$1"
+  local rel="$path"
+
+  [[ "$path" == "-" || "$path" == "$REPO_PATH" ]] && return 1
+  if [[ "$path" == "$REPO_PATH/"* ]]; then
+    rel="${path#"$REPO_PATH"/}"
+  fi
+  rel="${rel#./}"
+
+  local pattern
+  for pattern in "${IGNORE_PATTERNS[@]}"; do
+    [[ -z "$pattern" ]] && continue
+    pattern="${pattern%/}"
+    # shellcheck disable=SC2053 # Intentionally treat ignore entries as glob patterns.
+    if [[ "$rel" == $pattern || "$rel" == $pattern/* ]]; then
+      return 0
+    fi
+  done
+  return 1
+}
+
 emit() {
+  is_ignored_path "$3" && return 0
   echo "$1|$2|$3|$4|$5|$6"
 }
 

@@ -37,8 +37,11 @@ This Skill supports three consumption models:
 
 ## Prerequisites
 
-**Required** (built-in on macOS/Linux):
-- `bash` (4.0+), `grep`, `find`, `file`, `wc`, `du`, `stat`
+**Required**:
+- `bash` 4.0+
+- `grep`, `find`, `file`, `wc`, `du`, `stat`
+
+Linux distributions usually include Bash 4.0+ by default. macOS ships `/bin/bash` 3.2, so install Homebrew Bash and invoke it directly with `"$(brew --prefix)/bin/bash"` or put the Homebrew `bin` directory before `/bin` in `PATH`.
 
 **Optional** (enhanced checks when available):
 - `jq` — required to parse JSON output from tools below; without it those checks are SKIPPED
@@ -58,6 +61,10 @@ If an optional tool is not installed, the scanner reports the check as **SKIPPED
 
 # Save report to file
 ./skills/repocop/scripts/run_scan.sh /path/to/repo > report.md
+
+# macOS with Homebrew Bash
+brew install bash
+"$(brew --prefix)/bin/bash" ./skills/repocop/scripts/run_scan.sh /path/to/repo
 ```
 
 The scanner executes five check modules in sequence, then generates a Markdown report with an overall verdict.

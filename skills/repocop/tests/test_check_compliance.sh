@@ -90,6 +90,30 @@ This is a great open-source project for everyone."
   teardown_fixture_dir
 }
 
+test_repocopignore_fixture_internal_ref_excluded() {
+  setup_fixture_dir
+  create_file_ln ".repocopignore" "fixtures/**"
+  create_file_ln "fixtures/demo.md" "This demo text is internal-only fixture data."
+  create_file_ln "docs/release.md" "This release note is internal-only and should be cleaned."
+  create_file_ln "LICENSE" "MIT License"
+  run_check "$CHECK"
+  assert_not_contains "$OUTPUT" "fixtures/demo.md" ".repocopignore excludes fixture internal ref"
+  assert_contains "$OUTPUT" "docs/release.md" "real internal ref outside ignored path still detected"
+  assert_contains "$OUTPUT" "HIGH|internal_reference" "internal ref outside ignored path emits finding"
+  teardown_fixture_dir
+}
+
+test_builtin_repocop_fixture_internal_ref_excluded() {
+  setup_fixture_dir
+  create_file_ln "skills/repocop/tests/sample.md" "This fixture is internal-only test data."
+  create_file_ln "skills/repocop/examples/sample.md" "This example is company-confidential demo data."
+  create_file_ln "LICENSE" "MIT License"
+  run_check "$CHECK"
+  assert_not_contains "$OUTPUT" "skills/repocop/tests/sample.md" "built-in repocop test fixture path excluded"
+  assert_not_contains "$OUTPUT" "skills/repocop/examples/sample.md" "built-in repocop example path excluded"
+  teardown_fixture_dir
+}
+
 # ============================================================
 # Scanner dir self-exclusion test
 # ============================================================
@@ -135,6 +159,8 @@ test_internal_only_detected
 test_company_confidential_detected
 test_custom_keyword_via_env
 test_no_internal_refs_clean
+test_repocopignore_fixture_internal_ref_excluded
+test_builtin_repocop_fixture_internal_ref_excluded
 test_scanner_dir_self_excluded
 test_missing_copyright_headers_reported
 print_summary
